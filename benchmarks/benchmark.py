@@ -21,6 +21,7 @@ def benchmark(environment):
   reference = None
 
   for _ in range(RUNS):
+    print(f"  Run {run + 1}/{RUNS}", flush=True)
     result = subprocess.run([
         "/usr/bin/time",
         "-f", "%M",
@@ -57,17 +58,19 @@ def benchmark(environment):
     times.append(elapsed)
     memory.append(int(result.stderr.strip()))
 
-    return {
-      "environment": environment.stem,
-      "expanded": expanded,
-      "generated": generated,
-      "peak_open": peak,
-      "median_time_ms": statistics.median(times),
-      "min_time_ms": min(times),
-      "max_time_ms": max(times),
-      "peak_memory_kib": max(memory),
-      "cost": cost
-    }
+  assert len(times) == RUNS
+  assert len(memory) == RUNS
+  return {
+    "environment": environment.stem,
+    "expanded": expanded,
+    "generated": generated,
+    "peak_open": peak,
+    "median_time_ms": statistics.median(times),
+    "min_time_ms": min(times),
+    "max_time_ms": max(times),
+    "peak_memory_kib": max(memory),
+    "cost": cost
+  }
 
 
 def main():
