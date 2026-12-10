@@ -1,12 +1,16 @@
 CXX = g++
 CXXFLAGS = -std=c++23 -Wall -Wextra -O3
+CPPFLAGS = -Iinclude
 
 SRC_DIR = src
 BUILD_DIR = build
 
 TARGET = $(BUILD_DIR)/astar
 
-SOURCES = $(wildcard $(SRC_DIR)/*.cpp)
+SOURCES = $(SRC_DIR)/main.cpp \
+          $(SRC_DIR)/robot.cpp \
+          $(SRC_DIR)/environment.cpp
+
 OBJECTS = $(patsubst $(SRC_DIR)/%.cpp,$(BUILD_DIR)/%.o,$(SOURCES))
 DEPS = $(OBJECTS:.o=.d)
 
@@ -17,7 +21,7 @@ $(TARGET): $(OBJECTS)
 
 $(BUILD_DIR)/%.o: $(SRC_DIR)/%.cpp
 	@mkdir -p $(BUILD_DIR)
-	$(CXX) $(CXXFLAGS) -MMD -MP -c $< -o $@
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -MMD -MP -c $< -o $@
 
 clean:
 	rm -rf $(BUILD_DIR)
