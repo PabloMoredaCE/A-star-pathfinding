@@ -5,6 +5,8 @@
 ![Tests](https://img.shields.io/badge/Tests-11%20passing-brightgreen)
 ![Library](https://img.shields.io/badge/Library-Header--only-purple)
 ![Dependencies](https://img.shields.io/badge/Dependencies-STL-orange)
+
+---
 A high-performance, generic, header-only A* search library written in modern C++.
 
 Originally developed as a university pathfinding assignment, this project evolved into a study of algorithm optimization, data structures, performance engineering and generic programming.
@@ -39,7 +41,7 @@ On a 500 × 500 weighted grid, median execution time decreased from **89.45 seco
 - [Usage](#usage)
 - [Generic Library API](#generic-library-api)
 - [Testing](#testing)
-- [Practical Application — Advent of Code](#practical-application--advent-of-code)
+- [Practical Application - Advent of Code](#practical-application-advent-of-code)
 - [Benchmark Reproducibility](#benchmark-reproducibility)
 - [Project Structure](#project-structure)
 - [Limitations and Future Work](#limitations-and-future-work)
@@ -482,11 +484,11 @@ See [test/astar_test.cpp](test/astar_test.cpp) for the complete test suite.
 
 ---
 
-## Practical Application — Advent of Code
+## Practical Application - Advent of Code
 
 To demonstrate the reusability of the library, it was integrated into an independent Advent of Code 2026 project.
 
-### Day 10 — Multi-Robot Navigation
+### Day 10 - Multi-Robot Navigation
 
 Unlike the original single-robot weighted-grid problem, this problem requires finding a minimum-length sequence of broadcast movement instructions that simultaneously guides multiple robots into shelters.
 
