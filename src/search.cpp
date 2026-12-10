@@ -5,6 +5,7 @@
 #include <stdexcept>
 #include <algorithm>
 #include <iostream>
+#include <chrono>
 
 /**
  * @file search.cpp
@@ -281,20 +282,26 @@ void Search::printPath(std::ostream& os) const {
 
 
 bool Search::run(const Node& initial_nd, const Node& final_nd, Robot& robot, 
-  const Environment& environment, std::ostream& terminal, std::ostream& file) {
+  const Environment& environment, std::ostream& terminal, std::ostream& file, bool prints) {
   
   open_nodes_.clear();
   closed_nodes_.clear();
   path_.clear();
+  stats_ = {};
+  
+  auto start = std::chrono::steady_clock::now();
 
   total_cost_ = 0;
   
   open_nodes_.push_back(initial_nd);
+  stats_.peak_open_size = std::max(stats_.peak_open_size, open_nodes_.size());
   int iteration = 0;
 
   while(!open_nodes_.empty()) {
-    printIter(terminal, iteration);
-    printIter(file, iteration);
+    if(prints) {
+      printIter(terminal, iteration);
+      printIter(file, iteration);
+    }
 
     std::size_t best_index = getBestOpenIndex(final_nd);
 
@@ -306,8 +313,14 @@ bool Search::run(const Node& initial_nd, const Node& final_nd, Robot& robot,
     if(current.position == final_nd.position) {
       total_cost_ = current.accCost;
 
-      if(!reconstructPath(initial_nd, current)) { return false; }
+      bool reconstructed = reconstructPath(initial_nd, current);
 
+      auto end = std::chrono::steady_clock::now();
+
+      stats_.execution_time_ms = std::chrono::duration<double, std::milli>(end - start).count();
+
+      if (!reconstructed) { return false; }
+      
       printPath(terminal);
       printPath(file);
 
@@ -315,9 +328,16 @@ bool Search::run(const Node& initial_nd, const Node& final_nd, Robot& robot,
     }
 
     std::vector<Node> sucessors = expandNode(current, final_nd, robot, environment);
+    stats_.expanded_nodes++;
     sucessorsP(sucessors);
+    stats_.generated_nodes += sucessors.size();
     ++iteration;
+    stats_.peak_open_size = std::max(stats_.peak_open_size, open_nodes_.size());
   }
+
+  auto end = std::chrono::steady_clock::now();
+
+  stats_.execution_time_ms = std::chrono::duration<double, std::milli>(end - start).count();
 
   terminal << "No se encontro ningun camino\n";
   file << "No se encontro ningun camino\n";

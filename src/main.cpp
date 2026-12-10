@@ -22,7 +22,7 @@ int main(int argc, char* argv[]) {
   if(argc != 4) {
     std::cerr << "Uso: "
               << argv[0]
-              << " <fichero_entrada> <salida_mapa> <salida_busqueda>\n"; 
+              << " <fichero_entrada> <salida_busqueda> <salida_mapa>\n"; 
     return 1;
   }
 
@@ -87,7 +87,17 @@ int main(int argc, char* argv[]) {
   }
 
   Search a_star;
-  bool found = a_star.run(initial_nd, final_nd, robot, environment, std::cout, search_out);
+  bool found = a_star.run(initial_nd, final_nd, robot, environment, std::cout, search_out, false);
+
+  const auto& stats = a_star.getStats();
+
+  std::cout << "\nSearch statistics\n";
+  std::cout << "-------------------------\n";
+  std::cout << "Expanded nodes: " << stats.expanded_nodes << '\n';
+  std::cout << "Generated nodes: " << stats.generated_nodes << '\n';
+  std::cout << "Peak open size: " << stats.peak_open_size << '\n';
+  std::cout << "Execution time: " << stats.execution_time_ms << " ms\n";
+  std::cout << "Total cost: " << a_star.getTotalCost() << '\n';
 
   if(found) {
     environment.printPath(path_out, a_star.getPath());
@@ -95,5 +105,5 @@ int main(int argc, char* argv[]) {
     path_out << "No se encontro ningun camino\n"; 
   }
 
-  return 0;
+  return found ? 0 : 1;
 }

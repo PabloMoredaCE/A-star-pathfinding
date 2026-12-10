@@ -10,6 +10,16 @@
 #include <iostream>
 #include <sstream>
 
+
+/**
+ * @brief Struct to measure performance
+ */
+struct SearchStats {
+  std::size_t expanded_nodes{0};
+  std::size_t generated_nodes{0};
+  std::size_t peak_open_size{0};
+  double execution_time_ms{0.0};
+};
 /**
  * @brief Implementacion del algoritmo de busqueda A*
  * La clase gestiona listas de nodos abiertos y cerrados,
@@ -32,7 +42,7 @@ class Search{
      * @return true si se encuentra un camino, false si no
      */
     bool run(const Node& initial_nd, const Node& final_nd, Robot& robot, 
-      const Environment& environment, std::ostream& terminal, std::ostream& file);
+      const Environment& environment, std::ostream& terminal, std::ostream& file, bool prints = true);
 
     /**
      * @brief Devuelve el camino solucion
@@ -49,6 +59,14 @@ class Search{
       path_nodes_.push_back(nd);
     }
     */
+
+    /**
+     * @brief Returns the performance of the algorithm
+     * @return stats_
+     */
+    const SearchStats& getStats() const {
+      return stats_;
+    }
 
     /**
      * @brief Calcula el valor de la funcion heuristica h(n)
@@ -81,6 +99,8 @@ class Search{
     
     std::vector<std::pair<int,int>> path_;
     int total_cost_{0};
+
+    SearchStats stats_;
 
 
     /**
