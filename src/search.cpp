@@ -168,9 +168,9 @@ void Search::sucessorsP(const std::vector<Node>& sucessors) {
   for(const Node& sucessor : sucessors) {
 
     int open_index = findNode(open_nodes_, sucessor.position);
-    int closed_index = findNode(closed_nodes_, sucessor.position);
+    auto closed_index = closed_nodes_.find(sucessor.position);
 
-    if(open_index == -1 && closed_index == -1) {
+    if(open_index == -1 && closed_index == closed_nodes_.end()) {
       open_nodes_.push_back(sucessor);
       continue;
     }
@@ -182,11 +182,11 @@ void Search::sucessorsP(const std::vector<Node>& sucessors) {
       continue;
     }
 
-    if(closed_index != -1) {
-      if(sucessor.accCost < closed_nodes_[closed_index].accCost) {
+    if(closed_index != closed_nodes_.end()) {
+      if(sucessor.accCost < closed_index->second.accCost) {
         open_nodes_.push_back(sucessor);
         
-        closed_nodes_.erase(closed_nodes_.begin() + closed_index);
+        closed_nodes_.erase(closed_index);
       }
     }
   }
@@ -199,20 +199,17 @@ bool Search::reconstructPath(const Node& initial_nd, const Node& final_nd) {
   path_.push_back(current);
 
   while(current != initial_nd.position) {
-    int index = findNode(closed_nodes_, current);
-    if(index == -1) { 
+    auto index = closed_nodes_.find(current);
+    if(index == closed_nodes_.end()) { 
       std::cerr << "Error: nodo no encontrado\n";
       return false; 
     }
 
-    const Node& node = closed_nodes_[index];
+    const Node& node = index->second;
 
     if(!node.has_parent) { 
-      std::cerr << "Error: nodo sin padre: ("
-      << node.position.first + 1
-      << ","
-      << node.position.second + 1
-      << ")\n";
+      std::cerr << "Error: nodo sin padre: (" << node.position.first + 1 
+      << "," << node.position.second + 1 << ")\n";
       return false; 
     }
 
@@ -245,16 +242,15 @@ void Search::printIter(std::ostream& os, int iteration) const {
 
   os << '\n';
   os << "Cerrados = ";
-  for(std::size_t i = 0; i < closed_nodes_.size(); i++) {
-    os << '('
-       << closed_nodes_[i].position.first + 1
-       << ','
-       << closed_nodes_[i].position.second + 1
-       << ')';
+  bool first = true;
 
-    if(i + 1 < closed_nodes_.size()) {
-      os <<", ";
-    }
+  for (const auto& [position, node] : closed_nodes_) {
+    if (!first) { os << ", "; }
+
+    os << '(' << position.first + 1
+      << ',' << position.second + 1 << ')';
+
+    first = false;
   }
 
   os << '\n';
@@ -308,7 +304,7 @@ bool Search::run(const Node& initial_nd, const Node& final_nd, Robot& robot,
     Node current = open_nodes_[best_index];
     open_nodes_.erase(open_nodes_.begin() + best_index);
     
-    closed_nodes_.push_back(current);
+    closed_nodes_.insert_or_assign(current.position, current);
 
     if(current.position == final_nd.position) {
       total_cost_ = current.accCost;

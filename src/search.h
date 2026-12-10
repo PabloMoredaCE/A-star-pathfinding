@@ -9,6 +9,10 @@
 #include <vector>
 #include <iostream>
 #include <sstream>
+#include <unordered_map>
+#include <functional>
+#include <cstddef>
+#include <utility>
 
 
 /**
@@ -20,6 +24,19 @@ struct SearchStats {
   std::size_t peak_open_size{0};
   double execution_time_ms{0.0};
 };
+
+/**
+ * @brief Hash struct for the nodes (getting O(1))
+ */
+struct PositionHash {
+  std::size_t operator()(const std::pair<int, int>& pos) const noexcept {
+    const auto h1 = std::hash<int>{}(pos.first);
+    const auto h2 = std::hash<int>{}(pos.second);
+
+    return h1 ^ (h2 + 0x9e3779b9 + (h1 << 6) + (h1 >> 2));
+  }
+};
+
 /**
  * @brief Implementacion del algoritmo de busqueda A*
  * La clase gestiona listas de nodos abiertos y cerrados,
@@ -95,7 +112,7 @@ class Search{
 
   private:
     std::vector<Node> open_nodes_;
-    std::vector<Node> closed_nodes_;
+    std::unordered_map<std::pair<int, int>, Node, PositionHash> closed_nodes_;
     
     std::vector<std::pair<int,int>> path_;
     int total_cost_{0};
