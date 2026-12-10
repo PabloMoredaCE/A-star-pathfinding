@@ -13,17 +13,17 @@ OUTPUT = ROOT / "plots"
 TIMEOUT_MS = 120_000
 
 VERSIONS = {
-  "V1 — Vector": "baseline.csv",
-  "V2 — Hash lookup": "hash_lookup.csv",
-  "V3 — Priority queue": "priority_queue.csv",
-  "V4 — Generic A*": "generic_astar.csv",
+  "V1 - Vector": "baseline.csv",
+  "V2 - Hash lookup": "hash_lookup.csv",
+  "V3 - Priority queue": "priority_queue.csv",
+  "V4 - Generic A*": "generic_astar.csv",
 }
 
 COLORS = [
-  "#77bbdd",
-  "#f3dcd7",
-  "#228b22",
-  "#ea3433",
+  "#0c0a98",
+  "#00a0b0",
+  "#fefe63",
+  "#cc2a36",
 ]
 
 SIZES = [10, 50, 100, 250, 500, 1000]
@@ -105,7 +105,7 @@ def plot_execution_time(data):
     )
 
   # Baseline timed out on the largest environment.
-  if 1000 not in data["V1 — Vector"]:
+  if 1000 not in data["V1 - Vector"]:
     ax.scatter(
       x[-1],
       TIMEOUT_MS,
@@ -122,19 +122,31 @@ def plot_execution_time(data):
       xytext=(-10, 15),
       textcoords="offset points",
       ha="right",
-      color=COLORS[0],
+      color="000000",
       fontsize=10,
     )
 
   ax.set_yscale("log")
 
-  ax.set_title("A* Execution Time Comparison", loc="left")
+  ax.set_title("A* Execution Time Comparison", loc="left", pad=28)
+  ax.text(
+    0,
+    1.02,
+    "Median of five executions | Logarithmic scale",
+    transform=ax.transAxes,
+    fontsize=10,
+    fontweight="normal",
+    color="black",
+    ha="left",
+    va="bottom",
+  )
   ax.set_xlabel("Grid dimensions")
   ax.set_ylabel("Median search time (ms)")
 
   ax.set_xticks(x, LABELS)
 
-  ax.grid(axis="y", alpha=0.2, which="both")
+  ax.grid(axis="y", alpha=0.2, which="major")
+  ax.grid(axis="y", alpha=0.05, which="minor")
   ax.legend()
 
   save_plot(fig, "execution_time")
@@ -166,8 +178,8 @@ def plot_peak_memory(data):
 
 
 def plot_speedup(data):
-  baseline = data["V1 — Vector"]
-  generic = data["V4 — Generic A*"]
+  baseline = data["V1 - Vector"]
+  generic = data["V4 - Generic A*"]
 
   sizes = [size for size in SIZES if size in baseline and size in generic]
 
@@ -178,7 +190,7 @@ def plot_speedup(data):
   bars = ax.bar(
     [f"{size}×{size}" for size in sizes],
     speedups,
-    color=COLORS[3],
+    color=COLORS[1],
     width=0.6,
   )
 
@@ -188,12 +200,12 @@ def plot_speedup(data):
     padding=5,
   )
 
-  ax.axhline(
-    1,
-    color="#228b22",
-    linestyle="--",
-    linewidth=1,
-  )
+  #ax.axhline(
+  #  1,
+  #  color=COLORS[0],
+  #  linestyle="--",
+  #  linewidth=1,
+  #)
 
   ax.set_title("Overall Speedup: V1 vs V4", loc="left")
   ax.set_xlabel("Grid dimensions")
@@ -220,9 +232,9 @@ def plot_heuristic_metric(data, key, title, xlabel, filename):
     names,
     values,
     color=[
-      "#228b22",
-      "#f3dcd7",
-      "#ea3433"
+      COLORS[1],  # Zero
+      COLORS[3],  # Manhattan
+      COLORS[2],  # Shortest path
     ],
     height=0.55,
   )
@@ -234,7 +246,20 @@ def plot_heuristic_metric(data, key, title, xlabel, filename):
 
   ax.bar_label(bars, labels=labels, padding=6)
 
-  ax.set_title(title, loc="left")
+  ax.set_title(title, loc="left", pad=28)
+
+  ax.text(
+    0,
+    1.02,
+    "Advent of Code 2026 - Day 10 | Single-run measurements",
+    transform=ax.transAxes,
+    fontsize=10,
+    fontweight="normal",
+    color="000000",
+    ha="left",
+    va="bottom",
+  )
+
   ax.set_xlabel(xlabel)
 
   ax.set_xlim(0, max(values) * 1.22)
@@ -242,17 +267,7 @@ def plot_heuristic_metric(data, key, title, xlabel, filename):
 
   ax.grid(axis="x", alpha=0.2)
 
-  fig.text(
-    0.12,
-    0.01,
-    "Advent of Code 2026 — Day 10, Region 1 | Single-run measurements",
-    fontsize=9,
-    color="#228b22",
-  )
-    
-
   save_plot(fig, filename)
-
 
 def main():
   benchmarks = load_benchmarks()
