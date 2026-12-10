@@ -2,3 +2,9 @@
 /build/
 *.o
 *.d
+
+# Generated benchmark environments
+/benchmarks/environments/
+
+# Python
+__pycache__/
