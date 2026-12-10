@@ -20,7 +20,7 @@ def benchmark(environment):
   memory = []
   reference = None
 
-  for _ in range(RUNS):
+  for run in range(RUNS):
     print(f"  Run {run + 1}/{RUNS}", flush=True)
     result = subprocess.run([
         "/usr/bin/time",
