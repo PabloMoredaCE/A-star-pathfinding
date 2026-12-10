@@ -12,7 +12,7 @@ SIZES = [10, 50, 100, 250, 500, 1000]
 RUNS = 5
 TIMEOUT = 120
 
-OUTPUT = ROOT / "benchmarks" / "priority_queue.csv"
+OUTPUT = ROOT / "benchmarks" / "generic_astar.csv"
 
 
 def benchmark(environment):
