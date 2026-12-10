@@ -13,6 +13,7 @@
 #include <functional>
 #include <cstddef>
 #include <utility>
+#include <queue>
 
 
 /**
@@ -34,6 +35,17 @@ struct PositionHash {
     const auto h2 = std::hash<int>{}(pos.second);
 
     return h1 ^ (h2 + 0x9e3779b9 + (h1 << 6) + (h1 >> 2));
+  }
+};
+
+/**
+ * @brief Priority queue to compare nodes
+ */
+struct NodeCompare {
+  bool operator()(const Node& a, const Node& b) const noexcept {
+    if (a.fCost != b.fCost) { return a.fCost > b.fCost; }
+
+    return a.insertion_order > b.insertion_order;
   }
 };
 
@@ -111,13 +123,16 @@ class Search{
     int getTotalCost() const { return total_cost_; }
 
   private:
-    std::vector<Node> open_nodes_;
+    std::priority_queue<Node, std::vector<Node>, NodeCompare > open_nodes_;
+    std::unordered_map<std::pair<int, int>, Node, PositionHash > open_lookup_;
+
     std::unordered_map<std::pair<int, int>, Node, PositionHash> closed_nodes_;
     
     std::vector<std::pair<int,int>> path_;
     int total_cost_{0};
 
     SearchStats stats_;
+    std::size_t insertion_counter_{0};
 
 
     /**

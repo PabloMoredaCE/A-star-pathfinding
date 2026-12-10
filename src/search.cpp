@@ -23,44 +23,6 @@ int Search::evaluationCal(const Node& actual_nd, const Node& final_nd) const {
   return actual_nd.accCost + heuristicCal(actual_nd, final_nd);
 }
 
-/*Node Search::getBestOpen(const Node& final_nd) const {
-  if (open_nodes_.empty()) {
-    throw std::runtime_error("No open nodes available");
-  }
-
-  std::size_t best_index = 0;
-  int best_eval = evaluationCal(open_nodes_[0], final_nd);
-
-  for (std::size_t i = 1; i < open_nodes_.size(); ++i) {
-    int current_eval = evaluationCal(open_nodes_[i], final_nd);
-
-    if (current_eval < best_eval) {
-      best_eval = current_eval;
-      best_index = i;
-    }
-  }
-
-  return open_nodes_[best_index];
-}
-*/
-
-
-std::size_t Search::getBestOpenIndex(const Node& final_nd) const {
-  std::size_t best_index = 0;
-  int best_f = evaluationCal(open_nodes_[0], final_nd);
-
-  for (std::size_t i = 1; i < open_nodes_.size(); ++i) {
-    int current_f = evaluationCal(open_nodes_[i], final_nd);
-
-    if (current_f < best_f) {
-      best_f = current_f;
-      best_index = i;
-    }
-  }
-
-  return best_index;
-}
-
 
 std::vector<Node> Search::expandNode(const Node& current, const Node& final_nd, Robot& robot, const Environment& environment) {
   std::vector<Node> successors;
@@ -149,42 +111,44 @@ std::vector<Node> Search::expandNode(const Node& current, const Node& final_nd, 
     successors.push_back(successor);
   }
 
+  for (Node& successor : successors) {
+    successor.fCost = evaluationCal(successor, final_nd);
+  }
+
   return successors;
 }
 
 
-int Search::findNode(const std::vector<Node>& nodes, const std::pair<int, int>& position) const {
-  for (std::size_t i = 0; i < nodes.size(); ++i) {
-    if (nodes[i].position == position) {
-      return static_cast<int>(i);
-    }
-  }
-
-  return -1;
-}
-
-
 void Search::sucessorsP(const std::vector<Node>& sucessors) {
-  for(const Node& sucessor : sucessors) {
+  for(Node sucessor : sucessors) {
 
-    int open_index = findNode(open_nodes_, sucessor.position);
+    auto open_index = open_lookup_.find(sucessor.position);
     auto closed_index = closed_nodes_.find(sucessor.position);
 
-    if(open_index == -1 && closed_index == closed_nodes_.end()) {
-      open_nodes_.push_back(sucessor);
+    if(open_index == open_lookup_.end() && closed_index == closed_nodes_.end()) {
+      sucessor.insertion_order = insertion_counter_++;
+
+      open_nodes_.push(sucessor);
+      open_lookup_.insert_or_assign(sucessor.position, sucessor);
       continue;
     }
 
-    if(open_index != -1) {
-      if(sucessor.accCost < open_nodes_[open_index].accCost) {
-        open_nodes_[open_index] = sucessor;
+    if(open_index != open_lookup_.end()) {
+      if(sucessor.accCost < open_index->second.accCost) {
+        sucessor.insertion_order = open_index->second.insertion_order;
+
+        open_nodes_.push(sucessor);
+        open_lookup_.insert_or_assign(sucessor.position, sucessor);
       }
       continue;
     }
 
     if(closed_index != closed_nodes_.end()) {
       if(sucessor.accCost < closed_index->second.accCost) {
-        open_nodes_.push_back(sucessor);
+        sucessor.insertion_order = insertion_counter_++;
+        
+        open_nodes_.push(sucessor);
+        open_lookup_.insert_or_assign(sucessor.position, sucessor);
         
         closed_nodes_.erase(closed_index);
       }
@@ -228,21 +192,20 @@ void Search::printIter(std::ostream& os, int iteration) const {
   os << "---------------------\n";
 
   os << "Abiertos = ";
-  for(std::size_t i = 0; i < open_nodes_.size(); i++) {
-    os << '('
-       << open_nodes_[i].position.first + 1
-       << ','
-       << open_nodes_[i].position.second + 1
-       << ')';
+  bool first = true;
+  for (const auto& [position, node] : open_lookup_) {
+    if (!first) { os << ", "; }
 
-    if(i + 1 < open_nodes_.size()) {
-      os <<", ";
-    }
+    os << '(' << position.first + 1
+      << ',' << position.second + 1 << ')';
+
+    first = false;
+
   }
 
   os << '\n';
   os << "Cerrados = ";
-  bool first = true;
+  first = true;
 
   for (const auto& [position, node] : closed_nodes_) {
     if (!first) { os << ", "; }
@@ -280,7 +243,8 @@ void Search::printPath(std::ostream& os) const {
 bool Search::run(const Node& initial_nd, const Node& final_nd, Robot& robot, 
   const Environment& environment, std::ostream& terminal, std::ostream& file, bool prints) {
   
-  open_nodes_.clear();
+  open_nodes_ = {};
+  open_lookup_.clear();
   closed_nodes_.clear();
   path_.clear();
   stats_ = {};
@@ -288,9 +252,17 @@ bool Search::run(const Node& initial_nd, const Node& final_nd, Robot& robot,
   auto start = std::chrono::steady_clock::now();
 
   total_cost_ = 0;
+  insertion_counter_ = 0;
   
-  open_nodes_.push_back(initial_nd);
-  stats_.peak_open_size = std::max(stats_.peak_open_size, open_nodes_.size());
+  Node initial = initial_nd;
+  initial.fCost = evaluationCal(initial, final_nd);
+  initial.insertion_order = insertion_counter_++;
+
+  open_nodes_.push(initial);
+  open_lookup_.insert_or_assign(initial.position, initial);
+
+
+  stats_.peak_open_size = std::max(stats_.peak_open_size, open_lookup_.size());
   int iteration = 0;
 
   while(!open_nodes_.empty()) {
@@ -299,11 +271,15 @@ bool Search::run(const Node& initial_nd, const Node& final_nd, Robot& robot,
       printIter(file, iteration);
     }
 
-    std::size_t best_index = getBestOpenIndex(final_nd);
+    Node current = open_nodes_.top();
+    open_nodes_.pop();
+    auto open_it = open_lookup_.find(current.position);
 
-    Node current = open_nodes_[best_index];
-    open_nodes_.erase(open_nodes_.begin() + best_index);
-    
+    if (open_it == open_lookup_.end()) { continue; }
+    if (current.accCost != open_it->second.accCost) { continue; }
+
+    open_lookup_.erase(open_it);
+
     closed_nodes_.insert_or_assign(current.position, current);
 
     if(current.position == final_nd.position) {
@@ -328,7 +304,7 @@ bool Search::run(const Node& initial_nd, const Node& final_nd, Robot& robot,
     sucessorsP(sucessors);
     stats_.generated_nodes += sucessors.size();
     ++iteration;
-    stats_.peak_open_size = std::max(stats_.peak_open_size, open_nodes_.size());
+    stats_.peak_open_size = std::max(stats_.peak_open_size, open_lookup_.size());
   }
 
   auto end = std::chrono::steady_clock::now();
