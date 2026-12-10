@@ -12,7 +12,7 @@ SIZES = [10, 50, 100, 250, 500, 1000]
 RUNS = 5
 TIMEOUT = 120
 
-OUTPUT = ROOT / "benchmarks" / "baseline.csv"
+OUTPUT = ROOT / "benchmarks" / "hash_lookup.csv"
 
 
 def benchmark(environment):
@@ -87,24 +87,24 @@ def main():
     writer = csv.DictWriter(file, fieldnames=fields)
     writer.writeheader()
 
-  for size in SIZES:
-    environment = (ENVIRONMENTS / f"environment_{size}x{size}.txt")
+    for size in SIZES:
+      environment = (ENVIRONMENTS / f"environment_{size}x{size}.txt")
 
-    print(f"Benchmarking {size}x{size}...", flush=True)
+      print(f"Benchmarking {size}x{size}...", flush=True)
 
-    try:
-      result = benchmark(environment)
+      try:
+        result = benchmark(environment)
 
-      writer.writerow(result)
-      file.flush()
+        writer.writerow(result)
+        file.flush()
 
-      print(result)
+        print(result)
 
-    except subprocess.TimeoutExpired:
-      print(f"Timeout: {size}x{size}")
+      except subprocess.TimeoutExpired:
+        print(f"Timeout: {size}x{size}")
 
-    except subprocess.CalledProcessError:
-      print(f"Execution failed: {size}x{size}")
+      except subprocess.CalledProcessError:
+        print(f"Execution failed: {size}x{size}")
 
 
 if __name__ == "__main__":
