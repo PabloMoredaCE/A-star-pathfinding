@@ -26,11 +26,11 @@ def generate_environment(rows, cols, seed):
     else:
       col += 1
 
-    # Initial and final positions
-    grid[0][0] = 0
-    grid[rows - 1][cols - 1] = 10
+  # Initial and final positions
+  grid[0][0] = 0
+  grid[rows - 1][cols - 1] = 10
 
-    return grid
+  return grid
 
 
 def save_environment(grid, filename):
