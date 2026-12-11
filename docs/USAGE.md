@@ -37,8 +37,8 @@ Python, Matplotlib and NumPy are only required for benchmark generation and visu
 ### Clone the Repository
 
 ```bash
-git clone https://github.com/PabloMoredaCE/A-star-pathfinding.git
-cd A-star-pathfinding
+git clone https://github.com/PabloMoredaCE/astar-cpp.git
+cd astar-cpp
 ```
 
 ### Build
@@ -168,14 +168,14 @@ From the external project's root directory:
 
 ```bash
 git submodule add \
-  https://github.com/PabloMoredaCE/A-star-pathfinding.git \
-  external/A-star-pathfinding
+  https://github.com/PabloMoredaCE/astar-cpp.git \
+  external/astar-cpp
 ```
 
 To use a specific implementation milestone:
 
 ```bash
-cd external/A-star-pathfinding
+cd external/astar-cpp
 git checkout astar-generic
 cd ../..
 ```
@@ -184,7 +184,7 @@ Compile the external application with:
 
 ```bash
 g++ -std=c++23 -O3 \
-  -Iexternal/A-star-pathfinding/include \
+  -Iexternal/astar-cpp/include \
   main.cpp -o main
 ```
 

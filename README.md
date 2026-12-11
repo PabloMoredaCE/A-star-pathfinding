@@ -349,7 +349,7 @@ For the complete results, see the [Heuristic Analysis](docs/PERFORMANCE.md#heuri
 ## Project Structure
 
 ```text
-A-star-pathfinding/
+astar-cpp/
 ├── include/
 │   └── astar/        # Generic header-only library
 ├── src/              # Weighted-grid application
