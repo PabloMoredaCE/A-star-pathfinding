@@ -1,4 +1,4 @@
-# A* Pathfinding - High-Performance C++ Search Library
+# A* - High-Performance C++ Search Library
 
 ![Language](https://img.shields.io/badge/Language-C%2B%2B23-00599C?logo=cplusplus)
 ![Build](https://img.shields.io/badge/Build-Makefile-blue)
@@ -363,19 +363,6 @@ astar-cpp/
 ├── .gitignore
 └── README.md
 ```
-
----
-
-## Future Work
-
-- Configurable cost types.
-- C++ concepts for template constraints.
-- Memory-efficient state representations.
-- Custom memory allocators.
-- Profiling and hardware performance counters.
-- Additional property-based and randomized tests.
-- Pairwise pattern database heuristics.
-- Continuous integration and CMake support.
 
 ---
 
