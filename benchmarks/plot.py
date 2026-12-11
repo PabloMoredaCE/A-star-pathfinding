@@ -10,7 +10,6 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent
 OUTPUT = ROOT / "plots"
 
-TIMEOUT_MS = 120_000
 
 VERSIONS = {
   "V1 - Vector": "baseline.csv",
@@ -102,28 +101,6 @@ def plot_execution_time(data):
       markersize=7,
       color=color,
       label=version,
-    )
-
-  # Baseline timed out on the largest environment.
-  if 1000 not in data["V1 - Vector"]:
-    ax.scatter(
-      x[-1],
-      TIMEOUT_MS,
-      marker="^",
-      s=100,
-      facecolors="none",
-      edgecolors=COLORS[0],
-      linewidths=2,
-    )
-
-    ax.annotate(
-      "Timeout (120 s wall-clock limit)",
-      xy=(x[-1], TIMEOUT_MS),
-      xytext=(-10, 15),
-      textcoords="offset points",
-      ha="right",
-      color="000000",
-      fontsize=10,
     )
 
   ax.set_yscale("log")
@@ -251,11 +228,11 @@ def plot_heuristic_metric(data, key, title, xlabel, filename):
   ax.text(
     0,
     1.02,
-    "Advent of Code 2026 - Day 10 | Single-run measurements",
+    "Advent of Code 2026 - Day 10, Region 1 | Single-run measurements",
     transform=ax.transAxes,
     fontsize=10,
     fontweight="normal",
-    color="000000",
+    color="#000000",
     ha="left",
     va="bottom",
   )
