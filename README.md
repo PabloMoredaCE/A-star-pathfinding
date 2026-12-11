@@ -381,9 +381,9 @@ A-star-pathfinding/
 
 ## Author
 
-**Pablo Moreda**
+**Pablo Jesús Moreda Vega**
 
-Computer Engineering student at the University of La Laguna.
+Computer Engineering student @ University of La Laguna.
 
 [GitHub](https://github.com/PabloMoredaCE)
 
