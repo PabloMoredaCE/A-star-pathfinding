@@ -16,14 +16,17 @@ Through four implementation stages, the original algorithm was optimized and tra
 
 | Achievement | Result |
 | :--- | ---: |
-| Maximum measured speedup | **211.85×** |
-| Execution time reduction | **99.53%** |
+| Maximum measured speedup | **779.70×** |
+| Execution time reduction | **99.87%** |
 | Largest tested environment | **1,000,000 cells** |
-| Search time on a 1000 × 1000 grid | **3.47 s** |
+| Baseline search time on a 1000 × 1000 grid | **45 min 8 s** |
+| Optimized search time on a 1000 × 1000 grid | **3.47 s** |
 | Independent library tests | **11 passed** |
 | External C++ dependencies | **None** |
 
-On a 500 × 500 weighted grid, median execution time decreased from **89.45 seconds to 422 milliseconds**, while preserving the solution cost, number of expanded nodes and number of generated nodes.
+On a 1000 × 1000 weighted grid, median execution time decreased
+from **45 minutes to 3.47 seconds**, while preserving the solution
+cost, number of expanded nodes and number of generated nodes.
 
 ![Overall Speedup](benchmarks/plots/speedup.svg)
 
@@ -97,7 +100,7 @@ This improved the efficiency of previously expanded state lookups and parent ret
 - Custom position hashing.
 - Average constant-time closed state lookup.
 
-**Measured speedup over V1: 53.28× on a 500 × 500 grid.**
+**Measured speedup over V1: 169.94× on a 1000 × 1000 grid.**
 
 ### V3 - Priority Queue and Hash Maps
 
@@ -114,7 +117,7 @@ Instead of repeatedly scanning the open set to find the node with the lowest eva
 - Stable tie-breaking.
 - Efficient reopening of improved states.
 
-**Measured speedup over V1: 176.23× on a 500 × 500 grid.**
+**Measured speedup over V1: 494.58× on a 1000 × 1000 grid.**
 
 ### V4 - Generic A* Library
 
@@ -131,7 +134,7 @@ The search engine no longer depends on a specific robot, environment, coordinate
 - Self-contained search results.
 - Separation between problem definition and search algorithm.
 
-**Measured speedup over V1: 211.85× on a 500 × 500 grid.**
+**Measured speedup over V1: 779.70× on a 1000 × 1000 grid.**
 
 ---
 
@@ -237,7 +240,8 @@ The table describes individual data structure operations rather than the overall
 
 ## Performance Highlights
 
-The four implementations were evaluated using reproducibly generated weighted-grid environments ranging from 100 to 1,000,000 cells.
+The four implementations were evaluated using reproducibly generated
+weighted-grid environments ranging from 100 to 1,000,000 cells.
 
 ![Execution Time Comparison](benchmarks/plots/execution_time.svg)
 
@@ -245,16 +249,27 @@ The four implementations were evaluated using reproducibly generated weighted-gr
 | :--- | ---: | ---: | ---: |
 | 100 × 100 | 85.495 ms | 10.941 ms | 7.81× |
 | 250 × 250 | 2.828 s | 62.377 ms | 45.33× |
-| 500 × 500 | 89.451 s | 422.236 ms | **211.85×** |
-| 1000 × 1000 | Timeout | 3.474 s | N/A |
+| 500 × 500 | 89.451 s | 422.236 ms | 211.85× |
+| 1000 × 1000 | 2708.360 s | 3.474 s | **779.70×** |
 
-All completed implementations produced identical solution costs, expanded node counts, generated node counts and peak active open sizes across comparable environments.
+All four implementations produced identical solution costs,
+expanded node counts, generated node counts and peak active
+open sizes across all six benchmark environments.
 
-While the optimized data structures introduced additional memory overhead compared with the original implementation, they provided substantial performance improvements on larger environments.
+While the optimized data structures introduced additional memory
+overhead compared with the original implementation, they provided
+substantial performance improvements on larger environments.
 
-The generic implementation also reduced peak process memory by approximately 13.27% compared with V3 on the largest environment.
+On the largest environment, peak process memory increased from
+39.10 MiB in V1 to 71.34 MiB in V4, in exchange for a 99.87%
+reduction in execution time.
 
-For the complete benchmark results, memory analysis, experimental methodology, raw data and reproduction instructions, see the [Performance Analysis](docs/PERFORMANCE.md).
+The generic implementation also reduced peak process memory by
+approximately 13.27% compared with V3 on the largest environment.
+
+For the complete benchmark results, memory analysis, experimental
+methodology, raw data and reproduction instructions, see the
+[Performance Analysis](docs/PERFORMANCE.md).
 
 ---
 

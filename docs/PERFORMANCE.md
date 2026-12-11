@@ -20,25 +20,25 @@ The objective is to quantify the impact of data structure optimization and archi
 
 ---
 
-## Benchmark Methodology
-
-The four implementations were evaluated using deterministically generated weighted-grid environments of increasing size.
-
 | Parameter | Configuration |
 | :--- | :--- |
 | Grid dimensions | 10, 50, 100, 250, 500, 1000 |
 | Maximum environment size | 1,000,000 cells |
 | Random seed | 42 |
-| Executions per completed configuration | 5 |
+| Implementation versions | 4 |
+| Benchmark configurations | 24 |
+| Executions per configuration | 5 |
+| Total completed executions | 120 |
 | Execution time metric | Median internal search time |
 | Memory metric | Maximum observed peak resident process memory |
-| Timeout | 120 seconds per execution |
+| Timeout | 120 seconds, extended for V1 on the largest environment |
 | Language standard | C++23 |
 | Optimization level | -O3 |
 
 The generated environments contain randomly distributed obstacles and traversal costs, together with a guaranteed traversable route.
 
 The same environments are used across all four implementations.
+
 
 ### Environment Generation
 
@@ -95,13 +95,12 @@ Median search execution time in milliseconds:
 | 100 × 100 | 85.494900 | 13.563000 | 10.123400 | 10.940700 |
 | 250 × 250 | 2,827.610 | 191.529 | 74.2047 | 62.3771 |
 | 500 × 500 | 89,451.300 | 1,678.790 | 507.577 | 422.236 |
-| 1000 × 1000 | Timeout | 15,936.900 | 5,476.060 | 3,473.580 |
+| 1000 × 1000 | 2,708,360.000 | 15,936.900 | 5,476.060 | 3,473.580 |
 
-The original implementation exceeded the 120-second wall-clock timeout on the largest environment.
+All four implementations successfully completed every benchmark environment.
 
-An exact speedup cannot be calculated for that environment because the baseline did not complete execution.
+On the largest environment, the original implementation required a median search time of approximately 45 minutes, whereas the final generic implementation completed the same search in approximately 3.47 seconds.
 
-The timeout marker in the execution time graph represents the imposed wall-clock limit, not a measured completed search time.
 
 ### Interpretation
 
@@ -131,21 +130,21 @@ Where execution times correspond to the median of five completed executions.
 | 50 × 50 | 2.77× | 2.82× | 3.01× |
 | 100 × 100 | 6.30× | 8.44× | 7.81× |
 | 250 × 250 | 14.76× | 38.11× | 45.33× |
-| 500 × 500 | 53.28× | 176.23× | **211.85×** |
-| 1000 × 1000 | N/A | N/A | N/A |
+| 500 × 500 | 53.28× | 176.23× | 211.85× |
+| 1000 × 1000 | 169.94× | 494.58× | **779.70×** |
 
-### Largest Comparable Speedup
+### Largest Measured Speedup
 
-On the 500 × 500 environment:
+On the 1000 × 1000 environment:
 
 | Version | Median Execution Time |
 | :--- | ---: |
-| V1 - Vector | 89.4513 s |
-| V2 - Hash lookup | 1.67879 s |
-| V3 - Priority queue | 0.507577 s |
-| V4 - Generic A* | 0.422236 s |
+| V1 - Vector | 2708.360 s |
+| V2 - Hash lookup | 15.9369 s |
+| V3 - Priority queue | 5.47606 s |
+| V4 - Generic A* | 3.47358 s |
 
-The final implementation achieved a measured speedup of approximately 211.85×, equivalent to a 99.53% reduction in execution time.
+The final implementation achieved a measured speedup of approximately **779.70×**, equivalent to a **99.87% reduction in execution time**.
 
 These improvements were achieved without changing the resulting solution cost or measured search workload.
 
@@ -164,7 +163,7 @@ Maximum observed peak resident memory across completed benchmark repetitions, ex
 | 100 × 100 | 4.13 | 4.63 | 4.75 | 4.63 |
 | 250 × 250 | 5.69 | 7.59 | 8.43 | 7.64 |
 | 500 × 500 | 12.45 | 19.86 | 22.78 | 19.96 |
-| 1000 × 1000 | N/A | 71.12 | 82.26 | 71.34 |
+| 1000 × 1000 | 39.10 | 71.12 | 82.26 | 71.34 |
 
 The results demonstrate a trade-off between execution time and memory consumption.
 
@@ -172,17 +171,23 @@ Hash maps introduce additional storage overhead, while lazy deletion can retain 
 
 However, these structures provide substantial improvements in search performance.
 
+### V1 vs V4
+
+On the largest environment, peak process memory increased from approximately 39.10 MiB to 71.34 MiB.
+
+This represents an increase of approximately 82.46% in peak process memory, in exchange for a 779.70× search speedup and a 99.87% reduction in execution time.
+
+The results illustrate the trade-off between memory consumption and computational efficiency.
+
 ### V3 vs V4
 
 On the largest environment, the generic implementation reduced peak process memory from approximately 82.26 MiB to 71.34 MiB, representing a reduction of 13.27%.
-
-The missing V1 measurement corresponds to the benchmark timeout.
 
 ---
 
 ## Search Behavior Validation
 
-The implementations produced identical search statistics and solution costs for environments where they completed execution.
+All four implementations produced identical search statistics and solution costs across all six benchmark environments.
 
 | Grid | Expanded Nodes | Generated Nodes | Peak Open Size | Solution Cost |
 | :--- | ---: | ---: | ---: | ---: |
@@ -193,7 +198,7 @@ The implementations produced identical search statistics and solution costs for 
 | 500 × 500 | 189,051 | 605,216 | 1,693 | 2,735 |
 | 1000 × 1000 | 782,362 | 2,509,077 | 3,263 | 5,522 |
 
-The largest environment was completed by V2, V3 and V4, while V1 exceeded the benchmark timeout.
+On the largest environment, all four implementations expanded 782,362 nodes, generated 2,509,077 successor transitions and obtained an identical solution cost of 5,522.
 
 Preserving these metrics was an important objective throughout the optimization process.
 
@@ -207,13 +212,15 @@ The performance improvements therefore reflect a reduction in the computational 
 
 The transition from linear searches to hash-based closed state lookup substantially reduced the cost of checking previously expanded states and retrieving parent nodes.
 
-The improvement was particularly significant on larger environments, where the closed set contains hundreds of thousands of states.
+The improvement was particularly significant on larger environments, where the closed set contains hundreds of thousands of states. On the largest environment, hash-based closed state lookup reduced median execution time from 2708.360 seconds to 15.9369 seconds, achieving a measured speedup of 169.94×.
 
 ### V2 → V3: Priority Queue
 
 The replacement of the open vector with a binary heap removed the need to repeatedly scan the open set to identify its best node.
 
 An auxiliary hash map provides efficient open state lookup, while lazy deletion avoids arbitrary heap removals.
+
+On the largest environment, this implementation further reduced median execution time to 5.47606 seconds, achieving a 494.58× speedup over the original implementation.
 
 ### V3 → V4: Generic Programming
 
@@ -378,6 +385,10 @@ python3 benchmarks/benchmark.py
 ```
 
 The benchmark script executes the search implementation against each generated environment, records its performance statistics and exports the results to CSV.
+
+When reproducing the V1 benchmark on the 1000 × 1000 environment, the default timeout must be increased to accommodate the execution time of the vector-based implementation.
+
+All five repetitions must complete before calculating the median execution time.
 
 Check the script's output filename before running benchmarks to avoid overwriting existing historical results.
 
