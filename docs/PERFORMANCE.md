@@ -88,7 +88,7 @@ The active open size does not include obsolete heap entries introduced through l
 
 Median search execution time in milliseconds:
 
-| Grid | V1 — Vector | V2 — Hash | V3 — Heap | V4 — Generic |
+| Grid | V1 - Vector | V2 - Hash | V3 - Heap | V4 - Generic |
 | :--- | ---: | ---: | ---: | ---: |
 | 10 × 10 | 0.055826 | 0.069242 | 0.065685 | 0.062900 |
 | 50 × 50 | 6.414030 | 2.317430 | 2.272950 | 2.131500 |
@@ -140,10 +140,10 @@ On the 500 × 500 environment:
 
 | Version | Median Execution Time |
 | :--- | ---: |
-| V1 — Vector | 89.4513 s |
-| V2 — Hash lookup | 1.67879 s |
-| V3 — Priority queue | 0.507577 s |
-| V4 — Generic A* | 0.422236 s |
+| V1 - Vector | 89.4513 s |
+| V2 - Hash lookup | 1.67879 s |
+| V3 - Priority queue | 0.507577 s |
+| V4 - Generic A* | 0.422236 s |
 
 The final implementation achieved a measured speedup of approximately 211.85×, equivalent to a 99.53% reduction in execution time.
 
@@ -157,7 +157,7 @@ These improvements were achieved without changing the resulting solution cost or
 
 Maximum observed peak resident memory across completed benchmark repetitions, expressed in MiB:
 
-| Grid | V1 — Vector | V2 — Hash | V3 — Heap | V4 — Generic |
+| Grid | V1 - Vector | V2 - Hash | V3 - Heap | V4 - Generic |
 | :--- | ---: | ---: | ---: | ---: |
 | 10 × 10 | 3.88 | 3.88 | 3.88 | 3.88 |
 | 50 × 50 | 3.88 | 4.13 | 4.13 | 4.13 |
@@ -240,7 +240,7 @@ Their individual contributions have not been isolated through profiling. Generic
 
 ## Heuristic Analysis
 
-### Advent of Code 2026 — Day 10
+### Advent of Code 2026 - Day 10
 
 The generic search library was applied to a multi-robot navigation problem in an independent Advent of Code project.
 
@@ -254,9 +254,9 @@ Three strategies were evaluated:
 
 | Heuristic | Description |
 | :--- | :--- |
-| H0 — Zero | Returns zero for every state |
-| H1 — Manhattan | Maximum individual Manhattan distance to the nearest shelter |
-| H2 — Shortest path | Maximum individual shortest-path distance to the nearest shelter |
+| H0 - Zero | Returns zero for every state |
+| H1 - Manhattan | Maximum individual Manhattan distance to the nearest shelter |
+| H2 - Shortest path | Maximum individual shortest-path distance to the nearest shelter |
 
 All three strategies use the same generic A* search engine.
 
@@ -284,7 +284,7 @@ Let:
 - `S` be the number of shelters.
 - `N` be the number of grid cells.
 
-| Property | H0 | H1 — Manhattan | H2 — Shortest Path |
+| Property | H0 | H1 - Manhattan | H2 - Shortest Path |
 | :--- | :---: | :---: | :---: |
 | Preprocessing | O(1) | O(N) | O(N) |
 | Heuristic evaluation | O(1) | O(R × S) | O(R) |
@@ -305,7 +305,7 @@ The shortest-path heuristic provides a lower bound at least as strong as Manhatt
 
 ### Region 1 Results
 
-| Metric | H0 — Zero | H1 — Manhattan | H2 — Shortest Path |
+| Metric | H0 - Zero | H1 - Manhattan | H2 - Shortest Path |
 | :--- | ---: | ---: | ---: |
 | Solution length | 31 | 31 | 31 |
 | Expanded states | 260,220 | 64,336 | 8,982 |
@@ -387,10 +387,10 @@ The previous implementations are preserved using Git tags.
 
 | Version | Git Tag |
 | :--- | :--- |
-| V1 — Vector baseline | `astar-baseline` |
-| V2 — Hash lookup | `astar-hash` |
-| V3 — Priority queue | `astar-heap` |
-| V4 — Generic library | `astar-generic` |
+| V1 - Vector baseline | `astar-baseline` |
+| V2 - Hash lookup | `astar-hash` |
+| V3 - Priority queue | `astar-heap` |
+| V4 - Generic library | `astar-generic` |
 
 When reproducing historical benchmarks, use the same compiler configuration, generated environments and benchmark script for every version.
 
@@ -439,10 +439,10 @@ benchmarks/plots/
 
 | Dataset | File |
 | :--- | :--- |
-| V1 — Vector baseline | [baseline.csv](../benchmarks/baseline.csv) |
-| V2 — Hash lookup | [hash_lookup.csv](../benchmarks/hash_lookup.csv) |
-| V3 — Priority queue | [priority_queue.csv](../benchmarks/priority_queue.csv) |
-| V4 — Generic A* | [generic_astar.csv](../benchmarks/generic_astar.csv) |
+| V1 - Vector baseline | [baseline.csv](../benchmarks/baseline.csv) |
+| V2 - Hash lookup | [hash_lookup.csv](../benchmarks/hash_lookup.csv) |
+| V3 - Priority queue | [priority_queue.csv](../benchmarks/priority_queue.csv) |
+| V4 - Generic A* | [generic_astar.csv](../benchmarks/generic_astar.csv) |
 | Advent of Code heuristic comparison | [heuristic_comparison.csv](../benchmarks/heuristic_comparison.csv) |
 
 ### Benchmarking Tools

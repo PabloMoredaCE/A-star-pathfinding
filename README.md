@@ -6,7 +6,7 @@
 ![Library](https://img.shields.io/badge/Library-Header--only-purple)
 ![Dependencies](https://img.shields.io/badge/Dependencies-STL-orange)
 
-A high-performance, generic, header-only A* search library written in modern C++.
+A high-performance A* search library written in modern C++.
 
 Originally developed as a university pathfinding assignment, this project evolved into a study of algorithm optimization, data structures, performance engineering and generic programming.
 
@@ -45,7 +45,7 @@ On a 500 × 500 weighted grid, median execution time decreased from **89.45 seco
 - [Architecture](#architecture)
 - [Complexity Analysis](#complexity-analysis)
 - [Performance Highlights](#performance-highlights)
-- [Practical Application — Advent of Code](#practical-application--advent-of-code)
+- [Practical Application - Advent of Code](#practical-application--advent-of-code)
 - [Project Structure](#project-structure)
 - [Future Work](#future-work)
 
@@ -77,7 +77,7 @@ The core search engine depends exclusively on the C++ Standard Library.
 
 The project was developed through four implementation stages, each addressing a specific performance or architectural limitation.
 
-### V1 — Vector-Based A*
+### V1 - Vector-Based A*
 
 The original implementation meant for my university assignment used vectors to represent both the open and closed sets.
 
@@ -85,7 +85,7 @@ Operations such as selecting the best node, checking whether a state had already
 
 This implementation served as the performance baseline.
 
-### V2 — Hash-Based Search
+### V2 - Hash-Based Search
 
 The closed set was replaced with an unordered map.
 
@@ -99,7 +99,7 @@ This improved the efficiency of previously expanded state lookups and parent ret
 
 **Measured speedup over V1: 53.28× on a 500 × 500 grid.**
 
-### V3 — Priority Queue and Hash Maps
+### V3 - Priority Queue and Hash Maps
 
 The open vector was replaced with a binary heap and an auxiliary hash map.
 
@@ -116,7 +116,7 @@ Instead of repeatedly scanning the open set to find the node with the lowest eva
 
 **Measured speedup over V1: 176.23× on a 500 × 500 grid.**
 
-### V4 — Generic A* Library
+### V4 - Generic A* Library
 
 The optimized implementation was decoupled from its original weighted-grid environment.
 
@@ -207,7 +207,7 @@ This allows the implementation to handle admissible but inconsistent heuristics.
 
 ## Complexity Analysis
 
-| Operation | V1 — Vector | V2 — Hash | V3 — Heap | V4 — Generic |
+| Operation | V1 - Vector | V2 - Hash | V3 - Heap | V4 - Generic |
 | :--- | :---: | :---: | :---: | :---: |
 | Best queue entry lookup | O(n) | O(n) | O(1) | O(1) |
 | Remove selected queue entry | O(n) | O(n) | O(log n) | O(log n) |
@@ -241,7 +241,7 @@ The four implementations were evaluated using reproducibly generated weighted-gr
 
 ![Execution Time Comparison](benchmarks/plots/execution_time.svg)
 
-| Environment | V1 — Vector | V4 — Generic | Speedup |
+| Environment | V1 - Vector | V4 - Generic | Speedup |
 | :--- | ---: | ---: | ---: |
 | 100 × 100 | 85.495 ms | 10.941 ms | 7.81× |
 | 250 × 250 | 2.828 s | 62.377 ms | 45.33× |
@@ -258,11 +258,11 @@ For the complete benchmark results, memory analysis, experimental methodology, r
 
 ---
 
-## Practical Application — Advent of Code
+## Practical Application - Advent of Code
 
 To demonstrate the reusability of the library, it was integrated into an independent Advent of Code 2026 project.
 
-### Day 10 — Multi-Robot Navigation
+### Day 10 - Multi-Robot Navigation
 
 Unlike the original single-robot weighted-grid problem, this problem requires finding a minimum-length sequence of broadcast movement instructions that simultaneously guides multiple robots into shelters.
 
@@ -293,9 +293,9 @@ Three heuristic strategies were evaluated:
 
 | Heuristic | Description |
 | :--- | :--- |
-| H0 — Zero | Uniform-cost search |
-| H1 — Manhattan | Maximum individual Manhattan distance to the nearest shelter |
-| H2 — Shortest path | Maximum individual shortest-path distance to the nearest shelter |
+| H0 - Zero | Uniform-cost search |
+| H1 - Manhattan | Maximum individual Manhattan distance to the nearest shelter |
+| H2 - Shortest path | Maximum individual shortest-path distance to the nearest shelter |
 
 The shortest-path heuristic uses multi-source BFS to precompute the distance from every reachable grid cell to its nearest shelter, accounting for obstacles.
 
